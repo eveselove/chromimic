@@ -1,6 +1,6 @@
 //! DNS resolution via the [hickory-resolver](https://github.com/hickory-dns/hickory-dns) crate
 
-use hickory_resolver::{lookup_ip::LookupIpIntoIter, system_conf, TokioAsyncResolver};
+use hickory_resolver::{lookup_ip::LookupIpIntoIter, TokioResolver};
 use once_cell::sync::OnceCell;
 
 use std::io;
@@ -15,7 +15,7 @@ pub(crate) struct HickoryDnsResolver {
     /// Since we might not have been called in the context of a
     /// Tokio Runtime in initialization, so we must delay the actual
     /// construction of the resolver.
-    state: Arc<OnceCell<TokioAsyncResolver>>,
+    state: Arc<OnceCell<TokioResolver>>,
 }
 
 struct SocketAddrs {
@@ -47,12 +47,9 @@ impl Iterator for SocketAddrs {
 
 /// Create a new resolver with the default configuration,
 /// which reads from `/etc/resolve.conf`.
-fn new_resolver() -> io::Result<TokioAsyncResolver> {
-    let (config, opts) = system_conf::read_system_conf().map_err(|e| {
-        io::Error::new(
-            io::ErrorKind::Other,
-            format!("error reading DNS system conf: {}", e),
-        )
-    })?;
-    Ok(TokioAsyncResolver::tokio(config, opts))
+fn new_resolver() -> io::Result<TokioResolver> {
+    TokioResolver::builder_tokio()
+        .map_err(|e| io::Error::other(format!("error reading DNS system conf: {e}")))?
+        .build()
+        .map_err(|e| io::Error::other(format!("error building DNS resolver: {e}")))
 }

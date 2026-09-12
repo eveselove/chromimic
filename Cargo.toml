@@ -176,7 +176,7 @@ async-tungstenite = { version = "0.23.0", default-features = false, optional = t
 tungstenite = { version = "0.20", default-features = false, features = ["handshake"], optional = true }
 
 ## hickory-dns
-hickory-resolver = { version = "0.24", optional = true, features = ["tokio-runtime"] }
+hickory-resolver = { version = "0.26", optional = true, features = ["tokio", "system-config"] }
 
 # HTTP/3 experimental support
 h3 = { version="0.0.3", optional = true }
